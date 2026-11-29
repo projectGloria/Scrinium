@@ -36,3 +36,7 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+[[bin]]
+name = "Scrinium"
+path = "src/main.rs"
