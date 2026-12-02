@@ -1,6 +1,6 @@
 id             = "Scrinium"
 name           = "Scrinium"
-version        = "0.1.3"
+version        = "0.1.4"
 main_exe       = "Scrinium.exe"
 icon           = "src-tauri/icons/icon.ico"
 accent         = "#7c8cff"
