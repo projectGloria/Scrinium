@@ -40,8 +40,11 @@ struct RepoMeta {
 fn repo_meta(db: &Db, repo_id: i64) -> Result<Option<RepoMeta>> {
     let conn = db.read();
     let mut stmt = conn.prepare_cached(
-        "SELECT full_name, icon_sha, default_branch, default_tree_sha, pushed_at, issues_latest_at, prs_latest_at
-         FROM repos WHERE id = ?1 AND gone = 0",
+        "SELECT r.full_name, i.blob_sha, r.default_branch, r.default_tree_sha, r.pushed_at,
+                r.issues_latest_at, r.prs_latest_at
+         FROM repos r
+         LEFT JOIN repo_icons i ON i.repo_id = r.id
+         WHERE r.id = ?1 AND r.gone = 0",
     )?;
     let mut rows = stmt.query([repo_id])?;
     let Some(r) = rows.next()? else { return Ok(None) };
@@ -256,4 +259,57 @@ pub fn build_preview(db: &Db, repo_id: i64, channel: &str) -> Result<Option<Desk
         message,
         created_at: db::now(),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::repos::{self, RepoRow};
+
+    #[test]
+    fn repo_meta_and_watch_roundtrip() {
+        let db = Db::open_in_memory().unwrap();
+        let row = RepoRow {
+            id: 42,
+            node_id: "R_42".into(),
+            owner: "octo".into(),
+            name: "hello".into(),
+            full_name: "octo/hello".into(),
+            owner_is_org: false,
+            description: None,
+            homepage: None,
+            topics: String::new(),
+            primary_language: None,
+            is_private: false,
+            is_fork: false,
+            is_archived: false,
+            default_branch: Some("main".into()),
+            stars: 1,
+            forks: 0,
+            open_issues: 0,
+            open_prs: 0,
+            pushed_at: Some(1000),
+            updated_at: Some(1000),
+            html_url: "https://github.com/octo/hello".into(),
+            ssh_url: "git@github.com:octo/hello.git".into(),
+            clone_url: "https://github.com/octo/hello.git".into(),
+            default_tree_sha: Some("abc123".into()),
+            issues_latest_at: Some(900),
+            prs_latest_at: Some(950),
+            languages: vec![],
+        };
+        repos::upsert_page(&mut db.write(), &[row], 1000).unwrap();
+
+        let preview = build_preview(&db, 42, "releases").unwrap().unwrap();
+        assert_eq!(preview.repo_full_name, "octo/hello");
+        assert_eq!(preview.tab, "releases");
+
+        watches::upsert(&db.write(), 42, "releases", Some("100"), 1000).unwrap();
+        let list = watches::list_for_repo(&db.read(), 42).unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].channel, "releases");
+
+        watches::remove(&db.write(), 42, "releases").unwrap();
+        assert!(watches::list_for_repo(&db.read(), 42).unwrap().is_empty());
+    }
 }
