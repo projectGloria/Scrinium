@@ -4,7 +4,7 @@ import type { SyncStatus } from "../ipc/types";
 import { applyTheme, loadThemePref, saveThemePref, type ThemePref } from "../shared/theme";
 
 export type Tri = "all" | "only" | "hide";
-export type RepoTab = "readme" | "files" | "issues" | "prs" | "actions";
+export type RepoTab = "readme" | "files" | "releases" | "issues" | "prs" | "actions";
 export interface RunTarget {
   repoId: number;
   workflowId: number;

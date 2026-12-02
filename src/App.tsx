@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { onIssuesChanged, onReposChanged, onSyncStatus } from "./ipc/events";
+import { onIssuesChanged, onNavigate, onReposChanged, onSyncStatus } from "./ipc/events";
 import { syncStatus } from "./ipc/commands";
 import { useSession } from "./stores/session";
 import { useRepos } from "./stores/repos";
-import { useUi } from "./stores/ui";
+import { useUi, type RepoTab } from "./stores/ui";
 import { useNav } from "./stores/nav";
 import { useIssues } from "./stores/issues";
 import { useGlobalKeys } from "./shared/keys/useGlobalKeys";
@@ -62,6 +62,13 @@ function useBackendEvents() {
     const subs = [
       onReposChanged(reload),
       onIssuesChanged((repoId) => void useIssues.getState().reloadRepo(repoId)),
+      onNavigate(({ repoId, tab }) => {
+        useNav.getState().openRepo(repoId);
+        const valid: RepoTab[] = ["readme", "files", "releases", "issues", "prs", "actions"];
+        if (valid.includes(tab as RepoTab)) {
+          useUi.getState().setRepoTab(tab as RepoTab);
+        }
+      }),
       onSyncStatus((s) => {
         useUi.getState().setSync(s);
         // A rejected token means the session is over; show the sign-in screen.

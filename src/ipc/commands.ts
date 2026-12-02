@@ -4,6 +4,7 @@ import type {
   Account,
   Actions,
   AuthStatus,
+  DesktopNotification,
   DeviceCode,
   FileContent,
   FileEntry,
@@ -14,11 +15,14 @@ import type {
   PaletteResults,
   RefList,
   Readme,
+  ReleaseList,
   RepoSummary,
+  RepoWatch,
   StateFilter,
   SyncStatus,
   Templates,
   TreeInfo,
+  WatchChannel,
 } from "./types";
 
 export const appReady = () => invoke<number>("app_ready");
@@ -89,3 +93,18 @@ export const pickCloneFolder = (repoId: number) => invoke<string | null>("pick_c
 /** Runs `git clone` into `<parent>/<repo name>`; returns that folder. */
 export const repoClone = (repoId: number, parent: string, ssh: boolean) => invoke<string>("repo_clone", { repoId, parent, ssh });
 export const openInVscode = (repoId: number) => invoke<void>("open_in_vscode", { repoId });
+
+export const releasesGet = (repoId: number) => invoke<ReleaseList>("releases_get", { repoId });
+export const releasesRefresh = (repoId: number, force?: boolean) =>
+  invoke<ReleaseList>("releases_refresh", { repoId, force });
+
+export const watchesList = (repoId?: number) => invoke<RepoWatch[]>("watches_list", { repoId });
+export const watchToggle = (repoId: number, channel: WatchChannel, enabled: boolean) =>
+  invoke<RepoWatch[]>("watch_toggle", { repoId, channel, enabled });
+
+export const notificationTest = (repoId: number, channel: WatchChannel) =>
+  invoke<void>("notification_test", { repoId, channel });
+export const notificationOpen = (repoId: number, tab: string) =>
+  invoke<void>("notification_open", { repoId, tab });
+export const notificationDrain = () => invoke<DesktopNotification[]>("notification_drain");
+export const notificationHide = () => invoke<void>("notification_hide");

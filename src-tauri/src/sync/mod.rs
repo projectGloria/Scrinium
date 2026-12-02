@@ -51,6 +51,9 @@ impl SyncEngine {
             if let Err(e) = jobs::files::index(&app, &db, &gh).await {
                 eprintln!("[files] stopped: {e}");
             }
+            if let Err(e) = jobs::watches::run(&app, &db, &gh).await {
+                eprintln!("[watches] stopped: {e}");
+            }
             flag.store(false, Ordering::SeqCst);
         });
     }
@@ -71,6 +74,21 @@ impl SyncEngine {
 
     /// Scheduler: waits for the first kick, then syncs on every kick and every N minutes.
     pub fn spawn(self: Arc<Self>, app: AppHandle, db: Arc<Db>, gh: Arc<ReadApi>) {
+        // Lightweight watch poller: checks watched repos every 2 minutes using ETag conditional GETs.
+        {
+            let (app, db, gh) = (app.clone(), db.clone(), gh.clone());
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    tokio::time::sleep(Duration::from_secs(120)).await;
+                    if !gh.has_token() {
+                        continue;
+                    }
+                    if let Err(e) = jobs::watches::run(&app, &db, &gh).await {
+                        eprintln!("[watches] poll failed: {e}");
+                    }
+                }
+            });
+        }
         tauri::async_runtime::spawn(async move {
             self.trigger.notified().await;
             loop {

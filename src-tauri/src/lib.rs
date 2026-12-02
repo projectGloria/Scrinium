@@ -4,15 +4,17 @@ mod db;
 mod error;
 mod events;
 mod github;
+mod notify;
 mod sync;
 
 use std::sync::atomic::AtomicU64;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use tauri::Manager;
 
 use db::Db;
+use events::DesktopNotification;
 use github::{ReadApi, WriteApi};
 use sync::SyncEngine;
 
@@ -27,6 +29,8 @@ pub struct AppState {
     pub sync: Arc<SyncEngine>,
     /// Bumped to cancel an in-flight device-flow poll.
     pub device_gen: AtomicU64,
+    /// Pending desktop notifications queued until the overlay window drains them.
+    pub pending_notifications: Mutex<Vec<DesktopNotification>>,
 }
 
 pub fn run() {
@@ -43,7 +47,14 @@ pub fn run() {
             let (gh, gw) = (Arc::new(gh), Arc::new(gw));
             let sync = SyncEngine::new();
             sync.clone().spawn(app.handle().clone(), db.clone(), gh.clone());
-            app.manage(AppState { db, gh, gw, sync, device_gen: AtomicU64::new(0) });
+            app.manage(AppState {
+                db,
+                gh,
+                gw,
+                sync,
+                device_gen: AtomicU64::new(0),
+                pending_notifications: Mutex::new(Vec::new()),
+            });
 
             // Safety net: show the window even if the frontend never reports its first paint.
             let handle = app.handle().clone();
@@ -56,6 +67,11 @@ pub fn run() {
                 }
             });
             Ok(())
+        })
+        .on_window_event(|win, event| {
+            if win.label() == "main" && matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                notify::close(win.app_handle());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::app::app_ready,
@@ -94,6 +110,14 @@ pub fn run() {
             commands::local::pick_clone_folder,
             commands::local::repo_clone,
             commands::local::open_in_vscode,
+            commands::releases::releases_get,
+            commands::releases::releases_refresh,
+            commands::watches::watches_list,
+            commands::watches::watch_toggle,
+            commands::watches::notification_test,
+            commands::watches::notification_open,
+            commands::watches::notification_drain,
+            commands::watches::notification_hide,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Scrinium");

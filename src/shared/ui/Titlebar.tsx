@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import appIcon from "../../assets/icon.png";
 import { syncNow } from "../../ipc/commands";
 import { useSession } from "../../stores/session";
 import { useUi } from "../../stores/ui";
@@ -49,11 +50,15 @@ export function Titlebar() {
 
 function Logo() {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden data-tauri-drag-region>
-      <rect x="3" y="2.5" width="10" height="2.6" rx="1.3" fill="var(--accent)" />
-      <rect x="3" y="6.7" width="10" height="2.6" rx="1.3" fill="var(--accent)" opacity="0.7" />
-      <rect x="3" y="10.9" width="10" height="2.6" rx="1.3" fill="var(--accent)" />
-    </svg>
+    <img
+      src={appIcon}
+      alt=""
+      width={16}
+      height={16}
+      draggable={false}
+      data-tauri-drag-region
+      className="h-4 w-4 rounded-[3px] object-contain"
+    />
   );
 }
 

@@ -197,3 +197,40 @@ input::placeholder {
   background-image: conic-gradient(var(--bg-hover) 25%, transparent 0 50%, var(--bg-hover) 0 75%, transparent 0);
   background-size: 16px 16px;
 }
+
+/* Transparent desktop notification overlay window */
+html[data-window="notification"],
+html[data-window="notification"] body,
+html[data-window="notification"] #root {
+  background: transparent !important;
+}
+
+@keyframes notif-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notif-shrink {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.notif-enter {
+  animation: notif-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.notif-progress {
+  animation-name: notif-shrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

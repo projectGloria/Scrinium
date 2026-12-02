@@ -10,6 +10,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0003_files.sql"),
     include_str!("migrations/0004_issues.sql"),
     include_str!("migrations/0005_local_clone.sql"),
+    include_str!("migrations/0006_releases_and_watches.sql"),
 ];
 
 pub fn run(conn: &Connection) -> Result<()> {

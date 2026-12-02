@@ -216,3 +216,28 @@ export const DownloadIcon = ({ size, ...p }: P) => (
     <path d="M8 2v8M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5" />
   </svg>
 );
+export const BellIcon = ({ size, filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base(size)} {...p}>
+    <path
+      d="M8 2.25a3.75 3.75 0 0 0-3.75 3.75v2.6L2.75 11h10.5l-1.5-2.4V6A3.75 3.75 0 0 0 8 2.25Z"
+      fill={filled ? "currentColor" : "none"}
+    />
+    <path d="M6.5 11.25a1.5 1.5 0 0 0 3 0" />
+  </svg>
+);
+export const PackageIcon = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M8 2 13.5 5v6L8 14 2.5 11V5L8 2Z" />
+    <path d="M2.5 5 8 8l5.5-3M8 8v6" />
+  </svg>
+);
+export const VolumeIcon = ({ size, muted, ...p }: P & { muted?: boolean }) => (
+  <svg {...base(size)} {...p}>
+    <path d="M2.5 6.25h2.5l3.25-2.75v9L5 9.75H2.5z" />
+    {muted ? (
+      <path d="m10.75 6.25 3 3.5m0-3.5-3 3.5" />
+    ) : (
+      <path d="M10.75 5.5a3.25 3.25 0 0 1 0 5M12.5 3.75a5.5 5.5 0 0 1 0 8.5" />
+    )}
+  </svg>
+);

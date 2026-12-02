@@ -170,12 +170,20 @@ impl ReadApi {
         format!("/repos/{}/{}/actions/runs?per_page=25", seg(owner), seg(name))
     }
 
+    pub fn releases_path(owner: &str, name: &str) -> String {
+        format!("/repos/{}/{}/releases?per_page=30", seg(owner), seg(name))
+    }
+
     pub async fn workflows(&self, owner: &str, name: &str, etag: Option<&str>) -> Result<Cached<WorkflowList>> {
         self.get_cached(&Self::workflows_path(owner, name), etag).await
     }
 
     pub async fn runs(&self, owner: &str, name: &str, etag: Option<&str>) -> Result<Cached<RunList>> {
         self.get_cached(&Self::runs_path(owner, name), etag).await
+    }
+
+    pub async fn releases(&self, owner: &str, name: &str, etag: Option<&str>) -> Result<Cached<Vec<model::ReleaseDto>>> {
+        self.get_cached(&Self::releases_path(owner, name), etag).await
     }
 }
 

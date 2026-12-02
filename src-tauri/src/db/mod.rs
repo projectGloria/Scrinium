@@ -8,6 +8,8 @@ pub mod actions;
 pub mod search;
 pub mod files;
 pub mod issues;
+pub mod releases;
+pub mod watches;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};

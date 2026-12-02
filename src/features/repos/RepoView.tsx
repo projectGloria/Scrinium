@@ -1,17 +1,32 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { Language } from "../../ipc/types";
 import { useRepos } from "../../stores/repos";
 import { ago, compact } from "../../shared/lib/format";
-import { BranchIcon, ClockIcon, ExternalIcon, ForkIcon, IssueIcon, PinIcon, PrIcon, StarIcon } from "../../shared/ui/Icons";
+import {
+  BookIcon,
+  BranchIcon,
+  ClockIcon,
+  ExternalIcon,
+  FolderIcon,
+  ForkIcon,
+  IssueIcon,
+  PinIcon,
+  PrIcon,
+  StarIcon,
+  TagIcon,
+  WorkflowIcon,
+} from "../../shared/ui/Icons";
 import { useUi, type RepoTab } from "../../stores/ui";
 import { Readme } from "../readme/Readme";
 import { ActionsPanel } from "../actions/ActionsPanel";
 import { FilesPanel } from "../files/FilesPanel";
 import { IssuesPanel } from "../issues/IssuesPanel";
 import { IssueDetail } from "../issues/IssueDetail";
+import { ReleasesPanel } from "../releases/ReleasesPanel";
 import { useNav } from "../../stores/nav";
 import { RepoGlyph } from "./RepoGlyph";
 import { CodeMenu } from "./CodeMenu";
+import { WatchMenu } from "./WatchMenu";
 import { openOnGithub } from "./quick";
 
 export function RepoView({ repoId }: { repoId: number }) {
@@ -71,6 +86,7 @@ export function RepoView({ repoId }: { repoId: number }) {
             <PinIcon size={12} filled={repo.pinned} />
             {repo.pinned ? "Pinned" : "Pin"}
           </button>
+          <WatchMenu repo={repo} />
         </div>
 
         {repo.description && <p className="selectable mt-3 text-[13.5px] text-muted">{repo.description}</p>}
@@ -111,6 +127,8 @@ export function RepoView({ repoId }: { repoId: number }) {
               <IssueDetail key={`${detail.isPr}:${detail.number}`} repo={repo} number={detail.number} isPr={detail.isPr} />
             ) : tab === "readme" ? (
               <Readme repo={repo} />
+            ) : tab === "releases" ? (
+              <ReleasesPanel repo={repo} />
             ) : (
               <ActionsPanel repo={repo} />
             )}
@@ -124,26 +142,28 @@ export function RepoView({ repoId }: { repoId: number }) {
 function Tabs({ repoOpenIssues, repoOpenPrs }: { repoOpenIssues: number; repoOpenPrs: number }) {
   const tab = useUi((s) => s.repoTab);
   const setTab = useUi((s) => s.setRepoTab);
-  const items: [RepoTab, string, string, number?][] = [
-    ["readme", "README", "g d"],
-    ["files", "Files", "g f"],
-    ["issues", "Issues", "g i", repoOpenIssues],
-    ["prs", "Pull requests", "g p", repoOpenPrs],
-    ["actions", "Actions", "g a"],
+  const items: [RepoTab, string, string, ReactNode, number?][] = [
+    ["readme", "README", "g d", <BookIcon size={13} />],
+    ["files", "Files", "g f", <FolderIcon size={13} />],
+    ["releases", "Releases", "g l", <TagIcon size={13} />],
+    ["issues", "Issues", "g i", <IssueIcon size={13} />, repoOpenIssues],
+    ["prs", "Pull requests", "g p", <PrIcon size={13} />, repoOpenPrs],
+    ["actions", "Actions", "g a", <WorkflowIcon size={13} />],
   ];
   return (
     <div className="mt-7 flex gap-1 border-b border-line">
-      {items.map(([id, label, keys, n]) => (
+      {items.map(([id, label, keys, icon, n]) => (
         <button
           key={id}
           title={keys}
           onClick={() => setTab(id)}
-          className={`t-fast -mb-px border-b-2 px-3 pb-2 pt-1 text-[12.5px] ${
+          className={`t-fast -mb-px flex items-center gap-1.5 border-b-2 px-3 pb-2 pt-1 text-[12.5px] ${
             tab === id ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
           }`}
         >
-          {label}
-          {!!n && <span className="ml-1.5 rounded-full bg-active px-1.5 text-[10.5px] text-muted">{compact(n)}</span>}
+          <span className={tab === id ? "text-accent" : "text-subtle"}>{icon}</span>
+          <span>{label}</span>
+          {!!n && <span className="ml-0.5 rounded-full bg-active px-1.5 text-[10.5px] text-muted">{compact(n)}</span>}
         </button>
       ))}
     </div>

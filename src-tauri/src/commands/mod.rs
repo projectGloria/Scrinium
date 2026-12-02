@@ -7,4 +7,6 @@ pub mod files;
 pub mod issues;
 pub mod local;
 pub mod palette;
+pub mod releases;
 pub mod repos;
+pub mod watches;

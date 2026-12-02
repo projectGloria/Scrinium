@@ -474,3 +474,39 @@ pub struct LicenseInfo {
     pub key: String,
     pub name: String,
 }
+
+// ── REST: Releases ────────────────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+pub struct ReleaseDto {
+    pub id: i64,
+    pub tag_name: String,
+    pub name: Option<String>,
+    pub body: Option<String>,
+    #[serde(default)]
+    pub draft: bool,
+    #[serde(default)]
+    pub prerelease: bool,
+    pub author: Option<ReleaseAuthorDto>,
+    pub html_url: String,
+    pub created_at: String,
+    pub published_at: Option<String>,
+    #[serde(default)]
+    pub assets: Vec<ReleaseAssetDto>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ReleaseAuthorDto {
+    pub login: String,
+    pub avatar_url: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ReleaseAssetDto {
+    pub id: i64,
+    pub name: String,
+    pub size: i64,
+    pub download_count: i64,
+    pub browser_download_url: String,
+    pub content_type: Option<String>,
+}

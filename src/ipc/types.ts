@@ -258,3 +258,59 @@ export interface NewRepo {
   gitignoreTemplate: string | null;
   licenseTemplate: string | null;
 }
+
+export interface ReleaseAsset {
+  id: number;
+  name: string;
+  size: number;
+  downloadCount: number;
+  browserDownloadUrl: string;
+  contentType: string | null;
+}
+
+export interface Release {
+  id: number;
+  tagName: string;
+  name: string | null;
+  body: string | null;
+  draft: boolean;
+  prerelease: boolean;
+  author: string | null;
+  authorAvatar: string | null;
+  htmlUrl: string;
+  createdAt: number;
+  publishedAt: number | null;
+  assets: ReleaseAsset[];
+}
+
+export interface ReleaseList {
+  items: Release[];
+  /** Null: never fetched for this repo. */
+  checkedAt: number | null;
+}
+
+export type WatchChannel = "releases" | "readme" | "code" | "issues" | "prs" | "actions";
+
+export interface RepoWatch {
+  repoId: number;
+  channel: WatchChannel;
+  lastSeen: string | null;
+  updatedAt: number;
+}
+
+export interface DesktopNotification {
+  id: string;
+  repoId: number;
+  repoFullName: string;
+  repoIconSha: string | null;
+  channel: WatchChannel;
+  tab: string;
+  title: string;
+  message: string;
+  createdAt: number;
+}
+
+export interface NavigateTarget {
+  repoId: number;
+  tab: string;
+}

@@ -19,7 +19,7 @@ export const sidebarNav = {
   filterInput: null as HTMLInputElement | null,
 };
 
-const TAB_KEYS: Record<string, RepoTab> = { d: "readme", f: "files", i: "issues", p: "prs", a: "actions" };
+const TAB_KEYS: Record<string, RepoTab> = { d: "readme", f: "files", l: "releases", i: "issues", p: "prs", a: "actions" };
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null;

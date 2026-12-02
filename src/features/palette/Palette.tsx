@@ -28,6 +28,7 @@ import {
   RefreshIcon,
   SearchIcon,
   SunIcon,
+  TagIcon,
   WorkflowIcon,
 } from "../../shared/ui/Icons";
 import { Kbd } from "../../shared/ui/Kbd";
@@ -96,6 +97,7 @@ function useCommands(close: () => void): Command[] {
       list.push(
         { id: "readme", label: "Show README", hint: repo.name, icon: <BookIcon size={13} />, run: after(() => ui.setRepoTab("readme")) },
         { id: "files", label: "Show Files", hint: repo.name, icon: <FolderIcon size={13} />, run: after(() => ui.setRepoTab("files")) },
+        { id: "releases", label: "Show Releases", hint: repo.name, icon: <TagIcon size={13} />, run: after(() => ui.setRepoTab("releases")) },
         { id: "issues", label: "Show Issues", hint: repo.name, icon: <IssueIcon size={13} />, run: after(() => ui.setRepoTab("issues")) },
         { id: "prs", label: "Show Pull requests", hint: repo.name, icon: <PrIcon size={13} />, run: after(() => ui.setRepoTab("prs")) },
         { id: "actions", label: "Show Actions", hint: repo.name, icon: <WorkflowIcon size={13} />, run: after(() => ui.setRepoTab("actions")) },
