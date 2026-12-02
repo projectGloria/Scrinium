@@ -27,13 +27,14 @@ const CHANNELS: { id: WatchChannel; label: string; desc: string; icon: ReactNode
 ];
 
 const MUTE_KEY = "scrinium.notifyMuted";
+const EMPTY: WatchChannel[] = [];
 
 export function WatchMenu({ repo }: { repo: RepoSummary }) {
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(() => localStorage.getItem(MUTE_KEY) === "1");
   const ref = useRef<HTMLDivElement>(null);
 
-  const active = useWatches((s) => s.byRepo[repo.id] ?? []);
+  const active = useWatches((s) => s.byRepo[repo.id]) ?? EMPTY;
   const busy = useWatches((s) => s.busy);
   const loadRepo = useWatches((s) => s.loadRepo);
   const toggle = useWatches((s) => s.toggle);
