@@ -1,6 +1,6 @@
 [package]
 name = "scrinium"
-version = "0.1.5"
+version = "0.1.6"
 description = "Read-only, fast desktop browser for your GitHub repositories"
 edition = "2021"
 rust-version = "1.85"
